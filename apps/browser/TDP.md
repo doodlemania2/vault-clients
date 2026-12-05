@@ -1,13 +1,13 @@
-# TDP Vault browser extension
+# TDPVault browser extension
 
 This is a fork of the Bitwarden browser extension (bitwarden/clients, tag `browser-v2026.11.0`), licensed GPL-3.0. Upstream license headers and the "(c) Bitwarden Inc." line in the About dialog are kept on purpose. We have no rights in the Bitwarden name or marks.
 
 ## Working name
 
-The working product name is **TDP Vault**. It is a placeholder and will change.
+The working product name is **TDPVault**. It is a placeholder and will change.
 
 - Manifests do not hard-code it: `name`, `short_name` and `action.default_title` use `__MSG_extName__` / `__MSG_appName__`.
-- The only places the literal name lives in this app are `src/_locales/en/messages.json` (every user-visible string) and `src/sidepanel-disabled.html` (`<title>`). To rename, search-and-replace `TDP Vault` in those two files. `extName` and `extNameBeta` must stay under 40 characters (Safari).
+- The only places the literal name lives in this app are `src/_locales/en/messages.json` (every user-visible string) and `src/sidepanel-disabled.html` (`<title>`). To rename, search-and-replace `TDPVault` in those two files. `extName` and `extNameBeta` must stay under 40 characters (Safari).
 - Other locales under `src/_locales/` still say "Bitwarden" and fall back to upstream text. They are untouched on purpose (English only for now).
 
 ## Server

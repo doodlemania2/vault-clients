@@ -39,7 +39,7 @@ jobs:
           c=$(docker create vault-web-ci:${{ github.sha }})
           trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
           docker cp "$c":/web-vault/index.html /tmp/index.html
-          grep -q 'TDP Vault' /tmp/index.html
+          grep -q 'TDPVault' /tmp/index.html
           if grep -qi 'bitwarden' /tmp/index.html; then echo "index.html still says Bitwarden"; exit 1; fi
           echo "web vault output looks right"
       - name: Push

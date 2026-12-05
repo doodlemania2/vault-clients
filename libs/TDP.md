@@ -1,4 +1,4 @@
-# TDP Vault: changes in libs/
+# TDPVault: changes in libs/
 
 ## Changed
 - `libs/common/src/platform/services/default-environment.service.ts`: `PRODUCTION_REGIONS` is now one region
