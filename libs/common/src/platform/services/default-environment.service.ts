@@ -84,49 +84,23 @@ export const USER_CLOUD_REGION_KEY = new UserKeyDefinition<CloudRegion>(
  * In the future we desire to load these urls from the config endpoint.
  */
 export const PRODUCTION_REGIONS: RegionConfig[] = [
+  // TDP Vault: a single hosted region. Vaultwarden serves every service from one host
+  // using the same path layout as a self-hosted Bitwarden server. The upstream EU and
+  // Gov cloud regions were removed. The US key is kept as the one cloud region so the
+  // Region enum and stored state keep working.
   {
     key: Region.US,
-    domain: "bitwarden.com",
+    domain: "pw.thedoodleproject.com",
     urls: {
       base: null,
-      api: "https://api.bitwarden.com",
-      identity: "https://identity.bitwarden.com",
-      icons: "https://icons.bitwarden.net",
-      webVault: "https://vault.bitwarden.com",
-      notifications: "https://notifications.bitwarden.com",
-      events: "https://events.bitwarden.com",
-      scim: "https://scim.bitwarden.com",
-      send: "https://send.bitwarden.com",
-    },
-  },
-  {
-    key: Region.EU,
-    domain: "bitwarden.eu",
-    urls: {
-      base: null,
-      api: "https://api.bitwarden.eu",
-      identity: "https://identity.bitwarden.eu",
-      icons: "https://icons.bitwarden.eu",
-      webVault: "https://vault.bitwarden.eu",
-      notifications: "https://notifications.bitwarden.eu",
-      events: "https://events.bitwarden.eu",
-      scim: "https://scim.bitwarden.eu",
-      send: "https://vault.bitwarden.eu",
-    },
-  },
-  {
-    key: Region.Gov,
-    domain: "bitwarden-gov.com",
-    urls: {
-      base: null,
-      api: "https://api.bitwarden-gov.com",
-      identity: "https://identity.bitwarden-gov.com",
-      icons: "https://icons.bitwarden-gov.com",
-      webVault: "https://vault.bitwarden-gov.com",
-      notifications: "https://notifications.bitwarden-gov.com",
-      events: "https://events.bitwarden-gov.com",
-      scim: "https://scim.bitwarden-gov.com",
-      send: "https://send.bitwarden-gov.com",
+      api: "https://pw.thedoodleproject.com/api",
+      identity: "https://pw.thedoodleproject.com/identity",
+      icons: "https://pw.thedoodleproject.com/icons",
+      webVault: "https://pw.thedoodleproject.com",
+      notifications: "https://pw.thedoodleproject.com/notifications",
+      events: "https://pw.thedoodleproject.com/events",
+      scim: null,
+      send: "https://pw.thedoodleproject.com",
     },
   },
 ];
@@ -440,12 +414,6 @@ abstract class UrlEnvironment implements Environment {
 
   getSendUrl() {
     if (this.urls.send != null) {
-      // Bitwarden production US cloud environment uses a web page on a vanity url
-      // to redirect to the correct full send path
-      if (this.urls.send === "https://send.bitwarden.com") {
-        return this.urls.send + "/#";
-      }
-
       // If using a custom send url with full send path, don't modify anything and return it
       if (this.urls.send.endsWith("/#/send/")) {
         return this.urls.send;
@@ -500,7 +468,7 @@ export class CloudEnvironment extends UrlEnvironment {
   }
 
   /**
-   * Cloud always returns nice urls, i.e. bitwarden.com instead of vault.bitwarden.com.
+   * Cloud always returns nice urls, i.e. the bare domain instead of a service subdomain.
    */
   getHostname() {
     return this.config.domain;

@@ -1,8 +1,8 @@
 {
   "urls": {
-    "icons": "https://icons.bitwarden.net",
-    "notifications": "https://notifications.bitwarden.com",
-    "scim": "https://scim.bitwarden.com"
+    "icons": "https://pw.thedoodleproject.com/icons",
+    "notifications": "https://pw.thedoodleproject.com/notifications",
+    "scim": "https://pw.thedoodleproject.com/scim"
   },
   "stripeKey": "pk_live_bpN0P37nMxrMQkcaHXtAybJk",
   "braintreeKey": "production_qfbsv8kc_njj2zjtyngtjmbjd",
@@ -11,10 +11,10 @@
     "buttonAction": "https://www.paypal.com/cgi-bin/webscr"
   },
   "dev": {
-    "proxyApi": "https://api.bitwarden.com",
-    "proxyIdentity": "https://identity.bitwarden.com",
-    "proxyEvents": "https://events.bitwarden.com",
-    "proxyNotifications": "https://notifications.bitwarden.com"
+    "proxyApi": "https://pw.thedoodleproject.com/api",
+    "proxyIdentity": "https://pw.thedoodleproject.com/identity",
+    "proxyEvents": "https://pw.thedoodleproject.com/events",
+    "proxyNotifications": "https://pw.thedoodleproject.com/notifications"
   },
   "flags": {}
 }
