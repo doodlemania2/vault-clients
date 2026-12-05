@@ -358,6 +358,10 @@
   "aboutBitwarden": {
     "message": "About TDP Vault"
   },
+  "basedOnBitwarden": {
+    "message": "Based on Bitwarden's open source clients (GPL-3.0)",
+    "description": "Attribution line in the About dialog. Required by the GPL; keep the upstream name."
+  },
   "about": {
     "message": "About"
   },
