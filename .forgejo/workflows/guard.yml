@@ -1,0 +1,37 @@
+name: License guard
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  guard:
+    name: License guard
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check for Bitwarden License content
+        run: scripts/tdp/check-license.sh
+
+  ci-ok:
+    name: ci-ok
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    needs: guard
+    if: ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    steps:
+      - name: Require the guard job to pass
+        env:
+          GUARD_RESULT: ${{ needs.guard.result }}
+        run: |
+          if [ "$GUARD_RESULT" != "success" ]; then
+            echo "guard job result: $GUARD_RESULT"
+            exit 1
+          fi

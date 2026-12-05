@@ -75,40 +75,14 @@ describe("EnvironmentService", () => {
     {
       region: Region.US,
       expectedUrls: {
-        webVault: "https://vault.bitwarden.com",
-        identity: "https://identity.bitwarden.com",
-        api: "https://api.bitwarden.com",
-        icons: "https://icons.bitwarden.net",
-        notifications: "https://notifications.bitwarden.com",
-        events: "https://events.bitwarden.com",
-        scim: "https://scim.bitwarden.com/v2",
-        send: "https://send.bitwarden.com",
-      },
-    },
-    {
-      region: Region.EU,
-      expectedUrls: {
-        webVault: "https://vault.bitwarden.eu",
-        identity: "https://identity.bitwarden.eu",
-        api: "https://api.bitwarden.eu",
-        icons: "https://icons.bitwarden.eu",
-        notifications: "https://notifications.bitwarden.eu",
-        events: "https://events.bitwarden.eu",
-        scim: "https://scim.bitwarden.eu/v2",
-        send: "https://vault.bitwarden.eu",
-      },
-    },
-    {
-      region: Region.Gov,
-      expectedUrls: {
-        webVault: "https://vault.bitwarden-gov.com",
-        identity: "https://identity.bitwarden-gov.com",
-        api: "https://api.bitwarden-gov.com",
-        icons: "https://icons.bitwarden-gov.com",
-        notifications: "https://notifications.bitwarden-gov.com",
-        events: "https://events.bitwarden-gov.com",
-        scim: "https://scim.bitwarden-gov.com/v2",
-        send: "https://send.bitwarden-gov.com",
+        webVault: "https://pw.thedoodleproject.com",
+        identity: "https://pw.thedoodleproject.com/identity",
+        api: "https://pw.thedoodleproject.com/api",
+        icons: "https://pw.thedoodleproject.com/icons",
+        notifications: "https://pw.thedoodleproject.com/notifications",
+        events: "https://pw.thedoodleproject.com/events",
+        scim: "https://pw.thedoodleproject.com/scim/v2",
+        send: "https://pw.thedoodleproject.com",
       },
     },
   ];
@@ -130,11 +104,7 @@ describe("EnvironmentService", () => {
         expect(env.getNotificationsUrl()).toBe(expectedUrls.notifications);
         expect(env.getEventsUrl()).toBe(expectedUrls.events);
         expect(env.getScimUrl()).toBe(expectedUrls.scim);
-        if (region === "US") {
-          expect(env.getSendUrl()).toBe(expectedUrls.send + "/#");
-        } else {
-          expect(env.getSendUrl()).toBe(expectedUrls.send + "/#/send/");
-        }
+        expect(env.getSendUrl()).toBe(expectedUrls.send + "/#/send/");
         expect(env.getKeyConnectorUrl()).toBe(undefined);
         expect(env.isCloud()).toBe(true);
         expect(env.getUrls()).toEqual({
@@ -146,7 +116,7 @@ describe("EnvironmentService", () => {
           icons: expectedUrls.icons,
           notifications: expectedUrls.notifications,
           events: expectedUrls.events,
-          scim: expectedUrls.scim.replace("/v2", ""),
+          scim: null,
           keyConnector: undefined,
           send: expectedUrls.send,
         });
@@ -160,8 +130,10 @@ describe("EnvironmentService", () => {
       // setEnvironment() writes only to GLOBAL, causing the selector to fall back to the default (US) immediately.
 
       it("falls back to global when user environment state is cleared mid-logout", async () => {
-        setGlobalData(Region.EU, new EnvironmentUrls());
-        setUserData(Region.EU, new EnvironmentUrls());
+        const selfHostedUrls = new EnvironmentUrls();
+        selfHostedUrls.base = "https://base.example.com";
+        setGlobalData(Region.SelfHosted, selfHostedUrls);
+        setUserData(Region.SelfHosted, selfHostedUrls);
         await switchUser(testUser);
 
         // Storage event arrives: USER_ENVIRONMENT_KEY = null (logout cleared it)
@@ -171,29 +143,31 @@ describe("EnvironmentService", () => {
 
         const env = await firstValueFrom(sut.environment$);
         // Without fix: null USER state → buildEnvironment(null, null) → US (default)
-        // With fix: falls back to GLOBAL → EU
-        expect(env.getRegion()).toBe(Region.EU);
+        // With fix: falls back to GLOBAL → SelfHosted
+        expect(env.getRegion()).toBe(Region.SelfHosted);
       });
 
       it("reflects setEnvironment call when user environment state is null mid-logout", async () => {
-        // GLOBAL is US (never explicitly set to EU on this context)
-        // USER was EU (seeded at login time)
+        // GLOBAL is US (never explicitly set to self-hosted on this context)
+        // USER was self-hosted (seeded at login time)
+        const selfHostedUrls = new EnvironmentUrls();
+        selfHostedUrls.base = "https://base.example.com";
         setGlobalData(Region.US, new EnvironmentUrls());
-        setUserData(Region.EU, new EnvironmentUrls());
+        setUserData(Region.SelfHosted, selfHostedUrls);
         await switchUser(testUser);
 
         // Race: USER_ENVIRONMENT_KEY clear arrives before activeAccountId$ → null
         stateProvider.singleUser.getFake(testUser, USER_ENVIRONMENT_KEY).nextState(null);
         await awaitAsync();
 
-        // User clicks EU in the environment selector → setEnvironment(EU) → writes GLOBAL
+        // User saves a self-hosted server in the environment selector → setEnvironment(SelfHosted) → writes GLOBAL
         // Without fix: environment$ watches USER state (which is null and defaults to US) and ignores GLOBAL write and the value stays US
-        // With fix: environment$ falls back to GLOBAL, so setEnvironment(EU) updates GLOBAL and emits EU
-        await sut.setEnvironment(Region.EU);
+        // With fix: environment$ falls back to GLOBAL, so setEnvironment(SelfHosted) updates GLOBAL and emits SelfHosted
+        await sut.setEnvironment(Region.SelfHosted, { base: "base.example.com" });
         await awaitAsync();
 
         const env = await firstValueFrom(sut.environment$);
-        expect(env.getRegion()).toBe(Region.EU);
+        expect(env.getRegion()).toBe(Region.SelfHosted);
       });
     });
 
@@ -246,7 +220,7 @@ describe("EnvironmentService", () => {
       const env = await firstValueFrom(sut.environment$);
 
       expect(env.getWebVaultUrl()).toBe("https://vault.myserver.com");
-      // Must NOT return "https://send.bitwarden.com/#/" (cloud fallback)
+      // Must NOT return the cloud send url (cloud fallback)
       expect(env.getSendUrl()).toBe("https://vault.myserver.com/#/send/");
     });
 
@@ -259,7 +233,7 @@ describe("EnvironmentService", () => {
       await switchUser(testUser);
       const env = await firstValueFrom(sut.environment$);
       expect(env.getWebVaultUrl()).toBe("https://vault.myserver.com");
-      // Must NOT return "https://scim.bitwarden.com/v2" (cloud fallback)
+      // Must NOT return the cloud scim url (cloud fallback)
       expect(env.getScimUrl()).toBe("https://vault.myserver.com/scim/v2");
     });
 
@@ -297,11 +271,7 @@ describe("EnvironmentService", () => {
       expect(env.getNotificationsUrl()).toBe(expectedUrls.notifications);
       expect(env.getEventsUrl()).toBe(expectedUrls.events);
       expect(env.getScimUrl()).toBe(expectedUrls.scim);
-      if (region === "US") {
-        expect(env.getSendUrl()).toBe(expectedUrls.send + "/#");
-      } else {
-        expect(env.getSendUrl()).toBe(expectedUrls.send + "/#/send/");
-      }
+      expect(env.getSendUrl()).toBe(expectedUrls.send + "/#/send/");
       expect(env.getKeyConnectorUrl()).toBe(undefined);
       expect(env.isCloud()).toBe(true);
       expect(env.getUrls()).toEqual({
@@ -313,7 +283,7 @@ describe("EnvironmentService", () => {
         icons: expectedUrls.icons,
         notifications: expectedUrls.notifications,
         events: expectedUrls.events,
-        scim: expectedUrls.scim.replace("/v2", ""),
+        scim: null,
         keyConnector: undefined,
         send: expectedUrls.send,
       });
@@ -384,7 +354,7 @@ describe("EnvironmentService", () => {
 
     it("self-hosted and sets all urls", async () => {
       let env = await firstValueFrom(sut.environment$);
-      expect(env.getScimUrl()).toBe("https://scim.bitwarden.com/v2");
+      expect(env.getScimUrl()).toBe("https://pw.thedoodleproject.com/scim/v2");
 
       await sut.setEnvironment(Region.SelfHosted, {
         base: "base.example.com",
@@ -437,21 +407,34 @@ describe("EnvironmentService", () => {
   });
 
   describe("getEnvironment$", () => {
-    it.each([
-      { region: Region.US, expectedHost: "bitwarden.com" },
-      { region: Region.EU, expectedHost: "bitwarden.eu" },
-    ])("gets it from the passed in userId: %s", async ({ region, expectedHost }) => {
+    it("gets it from the passed in userId", async () => {
       setUserData(Region.US, new EnvironmentUrls());
-      setUserData(region, new EnvironmentUrls(), alternateTestUser);
+      setUserData(Region.US, new EnvironmentUrls(), alternateTestUser);
 
       await switchUser(testUser);
 
       const env = await firstValueFrom(sut.getEnvironment$(alternateTestUser));
-      expect(env?.getHostname()).toBe(expectedHost);
+      expect(env?.getHostname()).toBe("pw.thedoodleproject.com");
     });
 
+    it.each([Region.EU, Region.Gov])(
+      "falls back to the default region for a stored %s region",
+      async (region) => {
+        setUserData(Region.US, new EnvironmentUrls());
+        setUserData(region, new EnvironmentUrls(), alternateTestUser);
+
+        await switchUser(testUser);
+
+        const env = await firstValueFrom(sut.getEnvironment$(alternateTestUser));
+        expect(env.getRegion()).toBe(Region.US);
+        expect(env.isCloud()).toBe(true);
+        expect(env.getHostname()).toBe("pw.thedoodleproject.com");
+        expect(env.getWebVaultUrl()).toBe("https://pw.thedoodleproject.com");
+      },
+    );
+
     it("gets env from saved self host config from passed in user when there is a different active user", async () => {
-      setUserData(Region.EU, new EnvironmentUrls());
+      setUserData(Region.US, new EnvironmentUrls());
 
       const selfHostUserUrls = new EnvironmentUrls();
       selfHostUserUrls.base = "https://base.example.com";
@@ -490,13 +473,12 @@ describe("EnvironmentService", () => {
 
   describe("cloudWebVaultUrl$", () => {
     it("no extra initialization, returns US vault", async () => {
-      expect(await firstValueFrom(sut.cloudWebVaultUrl$)).toBe("https://vault.bitwarden.com");
+      expect(await firstValueFrom(sut.cloudWebVaultUrl$)).toBe("https://pw.thedoodleproject.com");
     });
 
     it.each([
-      { region: Region.US, expectedVault: "https://vault.bitwarden.com" },
-      { region: Region.EU, expectedVault: "https://vault.bitwarden.eu" },
-      { region: Region.SelfHosted, expectedVault: "https://vault.bitwarden.com" },
+      { region: Region.US, expectedVault: "https://pw.thedoodleproject.com" },
+      { region: Region.SelfHosted, expectedVault: "https://pw.thedoodleproject.com" },
     ])(
       "no extra initialization, returns expected host for each region %s",
       async ({ region, expectedVault }) => {

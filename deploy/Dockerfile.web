@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+# Builds our rebranded OSS web vault (apps/web, `dist:oss:selfhost`, the way Vaultwarden's bw_web_builds does)
+# and ships it as a tiny image holding /web-vault. The server image copies that folder in.
+FROM node:24-trixie AS build
+WORKDIR /src
+COPY . .
+RUN node --version && npm --version && npm ci --no-audit --no-fund
+WORKDIR /src/apps/web
+ENV NODE_OPTIONS=--max-old-space-size=8192
+RUN npm run dist:oss:selfhost
+RUN printf '{"version":"%s"}' "${VAULT_VERSION:-tdp}" > build/vw-version.json
+
+FROM busybox:1.37
+COPY --from=build /src/apps/web/build /web-vault

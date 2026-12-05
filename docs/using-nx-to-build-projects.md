@@ -147,7 +147,7 @@ flowchart TD
     FacadeOutput --> CacheResults1[Nx caches results in .nx/cache/]
 
     %% Webpack Executor Flow
-    WebpackExecutor --> ReadWebpackConfig[Webpack config read from apps/cli/webpack.config.js or bit-cli/webpack.config.js]
+    WebpackExecutor --> ReadWebpackConfig[Webpack config read from apps/cli/webpack.config.js]
     ReadWebpackConfig --> ConfigureWebpack[Webpack configured with entry points, TypeScript paths, and plugins]
     ConfigureWebpack --> WebpackProcess[Webpack resolves paths, compiles TypeScript, bundles dependencies, and applies optimizations]
     WebpackProcess --> WebpackOutput[Single executable bundle written to dist/apps/cli/]
