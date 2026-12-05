@@ -15,7 +15,7 @@ env:
 
 jobs:
   guard:
-    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    runs-on: ${{ vars.RUNNER_LIGHT || 'doodledeutsch-vault-clients-build' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +25,7 @@ jobs:
         run: scripts/tdp/check-license.sh
   image:
     needs: guard
-    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    runs-on: ${{ vars.RUNNER_LIGHT || 'doodledeutsch-vault-clients-build' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,3 +53,8 @@ jobs:
           docker tag vault-web-ci:${{ github.sha }} "$IMAGE:main"
           docker push "$IMAGE:${{ github.sha }}"
           docker push "$IMAGE:main"
+      - name: Clean up (shared Docker host; scoped, never a global prune)
+        if: always()
+        run: |
+          docker image rm "vault-web-ci:${{ github.sha }}" "$IMAGE:${{ github.sha }}" "$IMAGE:main" >/dev/null 2>&1 || true
+          docker builder prune -f --filter until=24h >/dev/null 2>&1 || true

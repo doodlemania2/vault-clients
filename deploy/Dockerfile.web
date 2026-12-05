@@ -6,6 +6,7 @@ WORKDIR /src
 COPY . .
 RUN node --version && npm --version && npm ci --no-audit --no-fund
 WORKDIR /src/apps/web
+ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN npm run dist:oss:selfhost
 RUN printf '{"version":"%s"}' "${VAULT_VERSION:-tdp}" > build/vw-version.json
 
