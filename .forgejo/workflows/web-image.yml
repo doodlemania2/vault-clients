@@ -1,0 +1,55 @@
+name: web-image
+# Builds the rebranded web vault image and pushes it to the Forgejo registry. Validation builds only:
+# runs on a push to main (merge of a deploy-intent PR) or by hand. Never on pull requests.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: web-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: git.cluster.thedoodleproject.net/fleet/vault-web
+
+jobs:
+  guard:
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No Bitwarden License content
+        run: scripts/tdp/check-license.sh
+  image:
+    needs: guard
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the web vault image
+        run: docker build -f deploy/Dockerfile.web --build-arg VAULT_VERSION=${{ github.sha }} -t vault-web-ci:${{ github.sha }} .
+      - name: Check the build output
+        run: |
+          set -eu
+          c=$(docker create vault-web-ci:${{ github.sha }})
+          trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
+          docker cp "$c":/web-vault/index.html /tmp/index.html
+          grep -q 'TDP Vault' /tmp/index.html
+          if grep -qi 'bitwarden' /tmp/index.html; then echo "index.html still says Bitwarden"; exit 1; fi
+          echo "web vault output looks right"
+      - name: Push
+        env:
+          REG_USER: ${{ secrets.FLEET_REGISTRY_USERNAME }}
+          REG_TOKEN: ${{ secrets.FLEET_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "${REG_TOKEN:-}" ]; then echo "registry secrets not set; not pushing"; exit 1; fi
+          echo "$REG_TOKEN" | docker login git.cluster.thedoodleproject.net -u "$REG_USER" --password-stdin
+          docker tag vault-web-ci:${{ github.sha }} "$IMAGE:${{ github.sha }}"
+          docker tag vault-web-ci:${{ github.sha }} "$IMAGE:main"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:main"
