@@ -152,9 +152,6 @@ jobs:
           - include_bitwarden_license_folder: false
             archive_name_prefix: "oss-"
             readable: "open source license"
-          - include_bitwarden_license_folder: true
-            archive_name_prefix: "bit-"
-            readable: "commercial license"
     env:
       _BUILD_NUMBER: ${{ needs.setup.outputs.adj_build_number }}
       _NODE_VERSION: ${{ needs.setup.outputs.node_version }}
@@ -196,18 +193,6 @@ jobs:
           # Copy apps/browser to the Browser source directory
           mkdir -p browser-source/apps/browser
           cp -r apps/browser/* browser-source/apps/browser
-
-          # Copy bitwarden_license/bit-browser and its bit-common, bit-pam and bit-pam-components dependencies to the Browser source directory
-          if [[ ${{matrix.license_type.include_bitwarden_license_folder}} == "true" ]]; then
-            mkdir -p browser-source/bitwarden_license/bit-browser
-            cp -r bitwarden_license/bit-browser/* browser-source/bitwarden_license/bit-browser
-            mkdir -p browser-source/bitwarden_license/bit-common
-            cp -r bitwarden_license/bit-common/* browser-source/bitwarden_license/bit-common
-            mkdir -p browser-source/bitwarden_license/bit-pam
-            cp -r bitwarden_license/bit-pam/* browser-source/bitwarden_license/bit-pam
-            mkdir -p browser-source/bitwarden_license/bit-pam-components
-            cp -r bitwarden_license/bit-pam-components/* browser-source/bitwarden_license/bit-pam-components
-          fi
 
           # Copy libs to Browser source directory
           mkdir browser-source/libs

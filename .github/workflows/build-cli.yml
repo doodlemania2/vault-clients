@@ -12,8 +12,6 @@ on:
       - 'cf-pages'
     paths:
       - 'apps/cli/**'
-      - 'bitwarden_license/bit-cli/**'
-      - 'bitwarden_license/bit-common/**'
       - 'libs/**'
       - '*'
       - '!*.md'
@@ -26,8 +24,6 @@ on:
       - 'hotfix-rc-cli'
     paths:
       - 'apps/cli/**'
-      - 'bitwarden_license/bit-cli/**'
-      - 'bitwarden_license/bit-common/**'
       - 'libs/**'
       - '*'
       - '!*.md'
