@@ -4,7 +4,6 @@
 ./apps/browser/src/safari/desktop/Base.lproj
 ./apps/browser/store/windows/Assets
 ./libs/angular/src/directives/cipherListVirtualScroll.directive.ts
-./LICENSE_BITWARDEN.txt
 ./CONTRIBUTING.md
 ./LICENSE_GPL.txt
 ./LICENSE.txt
