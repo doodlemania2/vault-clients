@@ -41,7 +41,7 @@ export class DesktopAutotypeGaPolicy extends BasePolicyEditDefinition {
       {{ "desktopAppAutofillPolicyDrawerDesc" | i18n }}
       <a
         bitLink
-        href="https://bitwarden.com/help/autofill-from-desktop-app/"
+        href="https://pw.thedoodleproject.com/help"
         target="_blank"
         rel="noreferrer"
         endIcon="bwi-external-link"
