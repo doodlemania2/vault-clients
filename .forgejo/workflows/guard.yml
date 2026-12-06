@@ -9,7 +9,7 @@ on:
 jobs:
   guard:
     name: License guard
-    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     steps:
       - name: Check out repo
@@ -23,7 +23,7 @@ jobs:
 
   ci-ok:
     name: ci-ok
-    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-k3s-vault-clients' }}
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
     needs: guard
     if: ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]' }}
     steps:

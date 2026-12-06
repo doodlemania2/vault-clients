@@ -15,7 +15,7 @@ env:
 
 jobs:
   guard:
-    runs-on: ${{ vars.RUNNER_LIGHT || 'doodledeutsch-vault-clients-build' }}
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +25,7 @@ jobs:
         run: scripts/tdp/check-license.sh
   image:
     needs: guard
-    runs-on: ${{ vars.RUNNER_LIGHT || 'doodledeutsch-vault-clients-build' }}
+    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,7 @@ jobs:
           c=$(docker create vault-web-ci:${{ github.sha }})
           trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
           docker cp "$c":/web-vault/index.html /tmp/index.html
-          grep -q 'TDP Vault' /tmp/index.html
+          grep -q 'TDPVault' /tmp/index.html
           if grep -qi 'bitwarden' /tmp/index.html; then echo "index.html still says Bitwarden"; exit 1; fi
           echo "web vault output looks right"
       - name: Push
@@ -49,12 +49,16 @@ jobs:
         run: |
           if [ -z "${REG_TOKEN:-}" ]; then echo "registry secrets not set; not pushing"; exit 1; fi
           echo "$REG_TOKEN" | docker login git.cluster.thedoodleproject.net -u "$REG_USER" --password-stdin
-          docker tag vault-web-ci:${{ github.sha }} "$IMAGE:${{ github.sha }}"
+          # Unique tag per build, never rewritten (a rewrite deletes the old manifest on this registry).
+          tag="sha-${{ github.sha }}-r${{ github.run_number }}"
+          docker tag vault-web-ci:${{ github.sha }} "$IMAGE:$tag"
           docker tag vault-web-ci:${{ github.sha }} "$IMAGE:main"
-          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:$tag"
           docker push "$IMAGE:main"
+          echo "pushed $IMAGE:$tag"
+          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$tag" || true
       - name: Clean up (shared Docker host; scoped, never a global prune)
         if: always()
         run: |
-          docker image rm "vault-web-ci:${{ github.sha }}" "$IMAGE:${{ github.sha }}" "$IMAGE:main" >/dev/null 2>&1 || true
+          docker image rm "vault-web-ci:${{ github.sha }}" "$IMAGE:sha-${{ github.sha }}-r${{ github.run_number }}" "$IMAGE:main" >/dev/null 2>&1 || true
           docker builder prune -f --filter until=24h >/dev/null 2>&1 || true

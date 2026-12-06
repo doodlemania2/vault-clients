@@ -84,7 +84,7 @@ export const USER_CLOUD_REGION_KEY = new UserKeyDefinition<CloudRegion>(
  * In the future we desire to load these urls from the config endpoint.
  */
 export const PRODUCTION_REGIONS: RegionConfig[] = [
-  // TDP Vault: a single hosted region. Vaultwarden serves every service from one host
+  // TDPVault: a single hosted region. Vaultwarden serves every service from one host
   // using the same path layout as a self-hosted Bitwarden server. The upstream EU and
   // Gov cloud regions were removed. The US key is kept as the one cloud region so the
   // Region enum and stored state keep working.

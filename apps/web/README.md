@@ -1,4 +1,4 @@
-# TDP Vault Web App (fork of Bitwarden clients, GPL-3.0)
+# TDPVault Web App (fork of Bitwarden clients, GPL-3.0)
 
 See [TDP.md](./TDP.md): `build:oss` is the only supported build for this fork.
 

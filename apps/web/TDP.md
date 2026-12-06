@@ -1,6 +1,6 @@
-# TDP Vault web client (fork notes)
+# TDPVault web client (fork notes)
 
-Working product name: **TDP Vault** (placeholder, will change). In the web app it lives in the
+Working product name: **TDPVault** (placeholder, will change). In the web app it lives in the
 English locale (`src/locales/en/messages.json`) plus a few static files (`src/index.html`,
 `src/404.html`, `src/manifest.json`, `src/connectors/*.html`).
 This is a fork of Bitwarden's open source clients (GPL-3.0). We have no trademark rights in "Bitwarden".
