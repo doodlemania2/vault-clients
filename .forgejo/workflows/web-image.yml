@@ -49,12 +49,16 @@ jobs:
         run: |
           if [ -z "${REG_TOKEN:-}" ]; then echo "registry secrets not set; not pushing"; exit 1; fi
           echo "$REG_TOKEN" | docker login git.cluster.thedoodleproject.net -u "$REG_USER" --password-stdin
-          docker tag vault-web-ci:${{ github.sha }} "$IMAGE:${{ github.sha }}"
+          # Unique tag per build, never rewritten (a rewrite deletes the old manifest on this registry).
+          tag="sha-${{ github.sha }}-r${{ github.run_number }}"
+          docker tag vault-web-ci:${{ github.sha }} "$IMAGE:$tag"
           docker tag vault-web-ci:${{ github.sha }} "$IMAGE:main"
-          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:$tag"
           docker push "$IMAGE:main"
+          echo "pushed $IMAGE:$tag"
+          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$tag" || true
       - name: Clean up (shared Docker host; scoped, never a global prune)
         if: always()
         run: |
-          docker image rm "vault-web-ci:${{ github.sha }}" "$IMAGE:${{ github.sha }}" "$IMAGE:main" >/dev/null 2>&1 || true
+          docker image rm "vault-web-ci:${{ github.sha }}" "$IMAGE:sha-${{ github.sha }}-r${{ github.run_number }}" "$IMAGE:main" >/dev/null 2>&1 || true
           docker builder prune -f --filter until=24h >/dev/null 2>&1 || true
