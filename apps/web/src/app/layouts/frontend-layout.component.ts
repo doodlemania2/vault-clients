@@ -16,12 +16,10 @@ import { SharedModule } from "../shared";
 })
 export class FrontendLayoutComponent implements OnInit, OnDestroy {
   version: string;
-  year = "2015";
 
   constructor(private platformUtilsService: PlatformUtilsService) {}
 
   async ngOnInit() {
-    this.year = new Date().getFullYear().toString();
     this.version = await this.platformUtilsService.getApplicationVersion();
 
     document.body.classList.add("layout_frontend");
