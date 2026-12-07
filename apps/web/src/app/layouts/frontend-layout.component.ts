@@ -16,6 +16,7 @@ import { SharedModule } from "../shared";
 })
 export class FrontendLayoutComponent implements OnInit, OnDestroy {
   version: string;
+  year = new Date().getFullYear().toString();
 
   constructor(private platformUtilsService: PlatformUtilsService) {}
 
