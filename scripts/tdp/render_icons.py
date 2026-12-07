@@ -18,21 +18,12 @@ AMBER_L = "#E58A1F"   # Lamp Amber on light
 CORAL = "#E4572E"     # beta / notification marker
 BLACK = "#0B1A1B"
 
-def geom(small):
-    # centre-left, centre-right, radius, stroke. Small sizes get a bolder cut.
-    return (24.5, 39.5, 17.0, 7.0) if small else (25.0, 39.0, 15.0, 5.5)
-
-def lens_path(cl, cr, R):
-    import math
-    mid = (cl + cr) / 2
-    h = math.sqrt(R * R - ((cr - cl) / 2) ** 2)
-    return f"M{mid:g} {32-h:.2f} A{R:g} {R:g} 0 0 1 {mid:g} {32+h:.2f} A{R:g} {R:g} 0 0 1 {mid:g} {32-h:.2f}Z"
+HEX = "M32 4 55 17.5v29L32 60 9 46.5v-29Z"
+KEY = "M28.1 32.8A7 7 0 1 1 35.9 32.8L37.5 46H26.5Z"
 
 def mark_group(ring, lens, small=False):
-    cl, cr, R, s = geom(small)
-    return (f'<path d="{lens_path(cl, cr, R)}" fill="{lens}"/>'
-            f'<circle cx="{cl:g}" cy="{32}" r="{R:g}" fill="none" stroke="{ring}" stroke-width="{s:g}"/>'
-            f'<circle cx="{cr:g}" cy="{32}" r="{R:g}" fill="none" stroke="{ring}" stroke-width="{s:g}"/>')
+    # Hexagon with a keyhole: `ring` colours the hexagon, `lens` the keyhole.
+    return f'<path d="{HEX}" fill="{ring}"/><path d="{KEY}" fill="{lens}"/>'
 
 def lock_badge(plate, glyph):
     return (f'<circle cx="49" cy="49" r="15" fill="{plate}"/>'
@@ -53,7 +44,7 @@ def tile_svg(size=64, small=False, gray=False, locked=False, beta=False, berry=F
     r = 0 if fullbleed else rx
     parts = [f'<defs><clipPath id="r"><rect width="64" height="64" rx="{r}"/></clipPath></defs>',
              f'<rect width="64" height="64" rx="{r}" fill="{bg}"/>',
-             mark_group(ring, lens, small)]
+             '<g transform="translate(32 32) scale(.78) translate(-32 -32)">' + mark_group(ring, lens, small) + '</g>']
     if beta: parts.append(beta_corner(bcol))
     if locked: parts.append(lock_badge(plate, glyph))
     if berry: parts.append(berry_badge())
@@ -62,16 +53,13 @@ def tile_svg(size=64, small=False, gray=False, locked=False, beta=False, berry=F
 
 def safari_svg(locked=False):
     # Template image: opaque shapes on transparent, system tints it.
-    cl, cr, R, s = geom(True)
-    body = (f'<path d="{lens_path(cl, cr, R)}" fill="#000"/>'
-            f'<circle cx="{cl}" cy="32" r="{R}" fill="none" stroke="#000" stroke-width="{s}"/>'
-            f'<circle cx="{cr}" cy="32" r="{R}" fill="none" stroke="#000" stroke-width="{s}"/>')
+    body = f'<path fill-rule="evenodd" d="{HEX} {KEY}" fill="#000"/>'
     if locked:
         body = (f'<defs><mask id="k"><rect width="64" height="64" fill="#fff"/><circle cx="49" cy="49" r="19" fill="#000"/></mask></defs>'
                 f'<g mask="url(#k)">{body}</g>'
                 '<rect x="41" y="48" width="16" height="11" rx="2.5" fill="#000"/>'
                 '<path d="M44.5 48.5v-3.5a4.5 4.5 0 0 1 9 0v3.5" fill="none" stroke="#000" stroke-width="3"/>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 8 60 48">{body}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 60">{body}</svg>'
 
 FONT = "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
@@ -86,19 +74,15 @@ def logo_svg(ring, lens, text, title="TDPVault"):
 
 def adaptive_mark():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">'
-            '<title id="t">TDPVault mark: two rings, one shared overlap</title>'
-            f'<style>.r{{stroke:{INK}}}.l{{fill:{AMBER_L}}}'
-            f'@media (prefers-color-scheme:dark){{.r{{stroke:{PAPER}}}.l{{fill:{AMBER_D}}}}}</style>'
-            '<path class="l" d="' + lens_path(25, 39, 15) + '"/>'
-            '<circle class="r" cx="25" cy="32" r="15" fill="none" stroke-width="5.5"/>'
-            '<circle class="r" cx="39" cy="32" r="15" fill="none" stroke-width="5.5"/></svg>')
+            '<title id="t">TDPVault mark: a hexagon with a keyhole</title>'
+            f'<style>.h{{fill:{INK}}}.k{{fill:{AMBER_L}}}'
+            f'@media (prefers-color-scheme:dark){{.h{{fill:{PAPER}}}.k{{fill:{AMBER_D}}}}}</style>'
+            f'<path class="h" d="{HEX}"/><path class="k" d="{KEY}"/></svg>')
 
 def mono_mark(color=BLACK):
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">'
             '<title id="t">TDPVault mark, single colour</title>'
-            f'<path d="{lens_path(25, 39, 15)}" fill="{color}"/>'
-            f'<circle cx="25" cy="32" r="15" fill="none" stroke="{color}" stroke-width="5.5"/>'
-            f'<circle cx="39" cy="32" r="15" fill="none" stroke="{color}" stroke-width="5.5"/></svg>')
+            f'<path fill-rule="evenodd" d="{HEX} {KEY}" fill="{color}"/></svg>')
 
 # ---------- rasteriser ----------
 _tmp = tempfile.mkdtemp(prefix="tdp-render-")
@@ -157,11 +141,8 @@ def main():
     ms = ('<svg xmlns="http://www.w3.org/2000/svg" width="270" height="270" viewBox="0 0 270 270"><g transform="translate(77 54) scale(1.8125)">'
           + tile_svg().replace('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">', '').replace('</svg>', '') + '</g></svg>')
     png(I + "mstile-150x150.png", ms, 270, 270)
-    cl, cr, R, s = geom(False)
-    pin = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="' + lens_path(cl, cr, R)
-           + f'" fill="#000"/><circle cx="{cl}" cy="32" r="{R}" fill="none" stroke="#000" stroke-width="{s}"/>'
-           f'<circle cx="{cr}" cy="32" r="{R}" fill="none" stroke="#000" stroke-width="{s}"/></svg>')
-    pin = pin.replace('viewBox="0 0 512 512"', 'viewBox="-4 -4 72 72"')
+    pin = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill-rule="evenodd" d="' + HEX + ' ' + KEY + '" fill="#000"/></svg>')
+    pin = pin.replace('viewBox="0 0 512 512"', 'viewBox="0 0 64 64"')
     write(I + "safari-pinned-tab.svg", pin)
     build_ico("apps/web/src/favicon.ico", [16, 24, 32, 48, 64])
 
@@ -187,8 +168,8 @@ def main():
     def cell(bg, label, size_list, svg_name):
         imgs = "".join(f'<div><img src="{svg_name}" width="{s}" height="{s}"><span>{s}px</span></div>' for s in size_list)
         return f'<section style="background:{bg[0]};color:{bg[1]}"><h4>{label}</h4><div class="row">{imgs}</div></section>'
-    for n, v in (("tile.svg", tile_svg()), ("markl.svg", mono_mark(INK).replace(f'fill="{INK}"/><circle', f'fill="{AMBER_L}"/><circle', 1)),
-                 ("markd.svg", mono_mark(PAPER).replace(f'<path d="{lens_path(25,39,15)}" fill="{PAPER}"', f'<path d="{lens_path(25,39,15)}" fill="{AMBER_D}"', 1)),
+    for n, v in (("tile.svg", tile_svg()), ("markl.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{mark_group(INK, AMBER_L)}</svg>'),
+                 ("markd.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{mark_group(PAPER, AMBER_D)}</svg>'),
                  ("logol.svg", logo_svg(INK, AMBER_L, INK)), ("logod.svg", logo_svg(PAPER, AMBER_D, PAPER))):
         open(os.path.join(_tmp, n), "w").write(v)
     sizes = [16, 32, 128]
