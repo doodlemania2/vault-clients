@@ -4,7 +4,7 @@ import { svg } from "../svg";
 const BitwardenShield = svg`
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 32" fill="none">
     <title>TDPVault</title>
-    <path d="M13 9.65A7.4 7.4 0 0 1 13 22.35A7.4 7.4 0 0 1 13 9.65Z" fill="#E58A1F"/><path fill-rule="evenodd" clip-rule="evenodd" class="tw-fill-fg-nav" d="M0.3 16a8.9 8.9 0 1 0 17.8 0a8.9 8.9 0 1 0 -17.8 0ZM3.3 16a5.9 5.9 0 1 1 11.8 0a5.9 5.9 0 1 1 -11.8 0Z"/><path fill-rule="evenodd" clip-rule="evenodd" class="tw-fill-fg-nav" d="M7.9 16a8.9 8.9 0 1 0 17.8 0a8.9 8.9 0 1 0 -17.8 0ZM10.9 16a5.9 5.9 0 1 1 11.8 0a5.9 5.9 0 1 1 -11.8 0Z"/>
+    <g transform="translate(-5.09 -2.26) scale(0.5652)"><path fill-rule="evenodd" clip-rule="evenodd" class="tw-fill-fg-nav" d="M32 4 55 17.5v29L32 60 9 46.5v-29Z"/><path fill="#E58A1F" d="M28.1 32.8A7 7 0 1 1 35.9 32.8L37.5 46H26.5Z"/></g>
   </svg>
 `;
 
