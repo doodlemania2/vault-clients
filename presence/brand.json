@@ -1,0 +1,39 @@
+{
+  "property": "vault",
+  "name": "TDPVault",
+  "notNames": ["TDP Vault", "Tdpvault", "TDPvault"],
+  "domain": "tdpvault.app",
+  "fonts": {
+    "display": "Source Serif 4",
+    "body": "Inter"
+  },
+  "light": {
+    "brand": "#0f3d3e",
+    "onBrand": "#ffffff",
+    "accent": "#b86a10",
+    "paper": "#f7f3ea"
+  },
+  "dark": {
+    "brand": "#6fb7ae",
+    "onBrand": "#171a21",
+    "accent": "#6fb7ae",
+    "paper": "#171a21"
+  },
+  "exceptions": {
+    "darkOnly": null,
+    "drawnWordmark": null,
+    "fonts": [
+      {
+        "face": "bwi-font",
+        "card": "TDP-956"
+      }
+    ]
+  },
+  "tagline": {
+    "text": "A vault for everyone.",
+    "card": "TDP-755"
+  },
+  "basedOn": "Vaultwarden",
+  "description": "A password manager for families, from The Doodle Project.",
+  "ignore": []
+}

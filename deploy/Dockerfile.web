@@ -8,6 +8,8 @@ RUN node --version && npm --version && npm ci --no-audit --no-fund
 WORKDIR /src/apps/web
 ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN npm run dist:oss:selfhost
+# TDPVault brand layer (fonts, tokens, theme): fails the build if an upstream change stops it matching.
+RUN node /src/scripts/tdp/brand-postbuild.mjs /src/apps/web/build
 RUN printf '{"version":"%s"}' "${VAULT_VERSION:-tdp}" > build/vw-version.json
 
 FROM busybox:1.37
