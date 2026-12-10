@@ -15,6 +15,9 @@ import { PlatformUtilsService } from "../../../platform/abstractions/platform-ut
 import { PHISHING_DETECTION_DISK, StateProvider, UserKeyDefinition } from "../../../platform/state";
 import { PhishingDetectionSettingsServiceAbstraction } from "../abstractions/phishing-detection-settings.service.abstraction";
 
+// TDPVault: false until a self-hosted blocklist exists.
+export const TdpPhishing = { blocklistHosted: false };
+
 const ENABLE_PHISHING_DETECTION = new UserKeyDefinition(
   PHISHING_DETECTION_DISK,
   "enablePhishingDetection",
@@ -83,6 +86,11 @@ export class PhishingDetectionSettingsService implements PhishingDetectionSettin
    * @returns An observable pipeline that determines if phishing detection is available
    */
   private buildAvailablePipeline$(): Observable<boolean> {
+    // TDPVault: the blocklist is fetched from assets.bitwarden.com, which we do not call.
+    // Unavailable until we host our own list (see apps/browser/TDP.md).
+    if (!TdpPhishing.blocklistHosted) {
+      return of(false);
+    }
     // Phishing detection is unavailable on Safari due to platform limitations.
     if (this.platformService.isSafari()) {
       this.logService.warning(
