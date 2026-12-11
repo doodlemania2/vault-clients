@@ -35,5 +35,9 @@
   },
   "basedOn": "Vaultwarden",
   "description": "A password manager for families, from The Doodle Project.",
-  "ignore": []
+  "ignore": [
+    "images/download_apple_appstore.svg",
+    "images/download_google_playstore.svg",
+    "images/integrations/"
+  ]
 }
