@@ -45,7 +45,10 @@ test("main applies the layer to a build dir and fails loudly when upstream chang
   fs.writeFileSync(path.join(dir, "fonts", "bwi-font.x.ttf"), "x");
   fs.writeFileSync(path.join(dir, "styles.css"), UPSTREAM);
   main(dir);
-  assert.match(fs.readFileSync(path.join(dir, "index.html"), "utf8"), /tdp-theme\.css/);
+  assert.match(
+    fs.readFileSync(path.join(dir, "index.html"), "utf8"),
+    /tdp-theme\.[0-9a-f]{10}\.css/,
+  );
   assert.ok(fs.existsSync(path.join(dir, "fonts", "OFL-Inter.txt")));
   assert.ok(fs.existsSync(path.join(dir, "fonts", "LICENSE-bwi-font.txt")));
   assert.ok(!fs.existsSync(path.join(dir, "fonts", "bwi-font.x.ttf")));

@@ -6,6 +6,7 @@
 // 3. swaps the handful of upstream CSS values that the fleet brand check rejects (fonts, hex, gradient),
 // 4. keeps only the woff2 source of the icon font (bwi-font; the exception is recorded in presence/brand.json).
 // Every replacement must match, or the build fails: a layer that silently stops applying is worse than none.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,12 +104,16 @@ export function main(dir) {
   for (const f of fs.readdirSync(path.join(dir, "fonts"))) {
     if (/^bwi-font\..*\.(svg|ttf|woff)$/.test(f)) fs.rmSync(path.join(dir, "fonts", f));
   }
-  fs.copyFileSync(path.join(HERE, "brand", "tdp-theme.css"), path.join(dir, "tdp-theme.css"));
+  // The server marks static files immutable for a week, so the theme gets a content-hashed name like
+  // the upstream bundles: a changed palette is a new URL and can never be served stale from an edge cache.
+  const themeSrc = fs.readFileSync(path.join(HERE, "brand", "tdp-theme.css"));
+  const themeName = `tdp-theme.${crypto.createHash("sha256").update(themeSrc).digest("hex").slice(0, 10)}.css`;
+  fs.writeFileSync(path.join(dir, themeName), themeSrc);
 
   const all = walk(dir);
   const seen = new Set();
   let cssFiles = 0;
-  for (const f of all.filter((p) => p.endsWith(".css") && !p.endsWith("tdp-theme.css"))) {
+  for (const f of all.filter((p) => p.endsWith(".css") && !/tdp-theme\.[0-9a-f]+\.css$/.test(p))) {
     const { css, applied } = patchCss(fs.readFileSync(f, "utf8"));
     fs.writeFileSync(f, css);
     applied.forEach((a) => seen.add(a));
@@ -123,8 +128,8 @@ export function main(dir) {
   }
   for (const f of all.filter((p) => p.endsWith(".html"))) {
     let h = fs.readFileSync(f, "utf8");
-    if (!h.includes("tdp-theme.css") && h.includes("</head>")) {
-      h = h.replace("</head>", '<link rel="stylesheet" href="tdp-theme.css">\n</head>');
+    if (!/tdp-theme\.[0-9a-f]+\.css/.test(h) && h.includes("</head>")) {
+      h = h.replace("</head>", `<link rel="stylesheet" href="${themeName}">\n</head>`);
       fs.writeFileSync(f, h);
     }
   }
