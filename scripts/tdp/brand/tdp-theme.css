@@ -81,6 +81,40 @@ html.theme_dark {
   }
 }
 
+/* The client draws most colours from these two scales (buttons, links, surfaces). Same names, our values:
+   a teal brand scale and warm neutrals. The semantic tokens (--color-bg-*, --color-fg-*) read from them. */
+:root {
+  --color-brand-050: #eef6f5;
+  --color-brand-100: #dcecea;
+  --color-brand-200: #bcd9d6;
+  --color-brand-300: #8fbab7;
+  --color-brand-400: #6fb7ae;
+  --color-brand-500: #2f6f6f;
+  --color-brand-600: #1d5556;
+  --color-brand-700: #0f3d3e;
+  --color-brand-800: #0c3132;
+  --color-brand-900: #082425;
+  --color-brand-950: #051819;
+  --color-brand-700-rgb: 15, 61, 62;
+  --color-brand-800-rgb: 12, 49, 50;
+  --color-brand-950-rgb: 5, 24, 25;
+  --color-gray-050: #f7f3ea;
+  --color-gray-100: #ece7dc;
+  --color-gray-200: #ddd7ca;
+  --color-gray-300: #bdb8ad;
+  --color-gray-400: #8c8a85;
+  --color-gray-500: #6a6a68;
+  --color-gray-600: #4d4f54;
+  --color-gray-700: #353942;
+  --color-gray-800: #1f232c;
+  --color-gray-900: #171a21;
+  --color-gray-950: #0f1116;
+  --color-gray-400-rgb: 140, 138, 133;
+  --color-gray-700-rgb: 53, 57, 66;
+  --color-gray-800-rgb: 31, 35, 44;
+  --color-gray-950-rgb: 15, 17, 22;
+}
+
 body {
   font-family: var(--font-sans);
 }
