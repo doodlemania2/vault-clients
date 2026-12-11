@@ -1,0 +1,94 @@
+/* TDPVault house theme: the one layer that restyles the upstream web vault (fleet STANDARD 8.2, 8.4).
+   Linked last by scripts/tdp/brand-postbuild.mjs. Upstream CSS is not edited by hand: the post-build step
+   only swaps the few values the brand check rejects for these tokens. */
+@font-face {
+  font-family: "Source Serif 4";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/source-serif-4-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/source-serif-4-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --ink: #0f3d3e;
+  --muted: #5a6070;
+  --paper: #f7f3ea;
+  --surface: #ffffff;
+  --ok: #2e6b34;
+  --warn: #8a5a00;
+  --danger: #b3261e;
+  --on-brand: #ffffff;
+  --focus: #b86a10;
+  --rule: #e3ddd1;
+  --brand: #0f3d3e;
+  --accent: #b86a10;
+  --font-sans:
+    Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ece8df;
+    --muted: #a9adb8;
+    --paper: #171a21;
+    --surface: #1f232c;
+    --ok: #8fd19e;
+    --warn: #f2c063;
+    --danger: #f2b8b5;
+    --on-brand: #171a21;
+    --focus: #6fb7ae;
+    --rule: #2d3240;
+    --brand: #6fb7ae;
+    --accent: #6fb7ae;
+  }
+}
+
+/* Map the client's own colour variables (space separated rgb triples) onto the brand. */
+:root,
+html.theme_light {
+  --color-primary-100: 224 238 237;
+  --color-primary-300: 143 186 183;
+  --color-primary-500: 47 111 111;
+  --color-primary-600: 15 61 62;
+  --color-primary-700: 12 49 50;
+  --color-primary-900: 7 30 31;
+}
+html.theme_dark {
+  --color-primary-100: 20 45 46;
+  --color-primary-300: 52 105 102;
+  --color-primary-500: 90 160 154;
+  --color-primary-600: 111 183 174;
+  --color-primary-700: 150 208 200;
+  --color-primary-900: 205 235 231;
+}
+@media (prefers-color-scheme: dark) {
+  html.theme_system {
+    --color-primary-100: 20 45 46;
+    --color-primary-300: 52 105 102;
+    --color-primary-500: 90 160 154;
+    --color-primary-600: 111 183 174;
+    --color-primary-700: 150 208 200;
+    --color-primary-900: 205 235 231;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+h1,
+h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+:focus-visible {
+  outline-color: var(--focus);
+}
