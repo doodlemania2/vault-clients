@@ -1,5 +1,6 @@
 {
   "name": "TDPVault",
+  "short_name": "TDPVault",
   "icons": [
     {
       "src": "images/icons/android-chrome-192x192.png",
