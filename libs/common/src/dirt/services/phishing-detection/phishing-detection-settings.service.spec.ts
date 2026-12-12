@@ -13,7 +13,10 @@ import { ConfigService } from "../../../platform/abstractions/config/config.serv
 import { PlatformUtilsService } from "../../../platform/abstractions/platform-utils.service";
 import { UserId } from "../../../types/guid";
 
-import { PhishingDetectionSettingsService } from "./phishing-detection-settings.service";
+import {
+  PhishingDetectionSettingsService,
+  TdpPhishing,
+} from "./phishing-detection-settings.service";
 
 describe("PhishingDetectionSettingsService", () => {
   // Mock services
@@ -62,6 +65,7 @@ describe("PhishingDetectionSettingsService", () => {
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
 
   beforeEach(() => {
+    TdpPhishing.blocklistHosted = true;
     // Initialize subjects
     activeAccountSubject = new BehaviorSubject<Account | null>(null);
     featureFlagSubject = new BehaviorSubject<boolean>(false);
@@ -174,6 +178,24 @@ describe("PhishingDetectionSettingsService", () => {
     organizationsSubject.next([enterpriseOrg]);
 
     await expect(getAccess()).resolves.toBe(true);
+  });
+
+  it("is unavailable while no TDPVault-hosted blocklist exists, even with premium", async () => {
+    TdpPhishing.blocklistHosted = false;
+    service = new PhishingDetectionSettingsService(
+      mockAccountService,
+      mockBillingService,
+      mockConfigService,
+      mockLogService,
+      mockOrganizationService,
+      mockPlatformService,
+      stateProvider,
+    );
+    activeAccountSubject.next(account);
+    featureFlagSubject.next(true);
+    premiumStatusSubject.next(true);
+
+    await expect(getAccess()).resolves.toBe(false);
   });
 
   it("returns false when user has no access through personal premium or organizations", async () => {

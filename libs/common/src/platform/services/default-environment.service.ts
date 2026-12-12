@@ -90,17 +90,17 @@ export const PRODUCTION_REGIONS: RegionConfig[] = [
   // Region enum and stored state keep working.
   {
     key: Region.US,
-    domain: "pw.thedoodleproject.com",
+    domain: "app.tdpvault.app",
     urls: {
       base: null,
-      api: "https://pw.thedoodleproject.com/api",
-      identity: "https://pw.thedoodleproject.com/identity",
-      icons: "https://pw.thedoodleproject.com/icons",
-      webVault: "https://pw.thedoodleproject.com",
-      notifications: "https://pw.thedoodleproject.com/notifications",
-      events: "https://pw.thedoodleproject.com/events",
+      api: "https://app.tdpvault.app/api",
+      identity: "https://app.tdpvault.app/identity",
+      icons: "https://app.tdpvault.app/icons",
+      webVault: "https://app.tdpvault.app",
+      notifications: "https://app.tdpvault.app/notifications",
+      events: "https://app.tdpvault.app/events",
       scim: null,
-      send: "https://pw.thedoodleproject.com",
+      send: "https://app.tdpvault.app",
     },
   },
 ];

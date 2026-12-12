@@ -75,14 +75,14 @@ describe("EnvironmentService", () => {
     {
       region: Region.US,
       expectedUrls: {
-        webVault: "https://pw.thedoodleproject.com",
-        identity: "https://pw.thedoodleproject.com/identity",
-        api: "https://pw.thedoodleproject.com/api",
-        icons: "https://pw.thedoodleproject.com/icons",
-        notifications: "https://pw.thedoodleproject.com/notifications",
-        events: "https://pw.thedoodleproject.com/events",
-        scim: "https://pw.thedoodleproject.com/scim/v2",
-        send: "https://pw.thedoodleproject.com",
+        webVault: "https://app.tdpvault.app",
+        identity: "https://app.tdpvault.app/identity",
+        api: "https://app.tdpvault.app/api",
+        icons: "https://app.tdpvault.app/icons",
+        notifications: "https://app.tdpvault.app/notifications",
+        events: "https://app.tdpvault.app/events",
+        scim: "https://app.tdpvault.app/scim/v2",
+        send: "https://app.tdpvault.app",
       },
     },
   ];
@@ -354,7 +354,7 @@ describe("EnvironmentService", () => {
 
     it("self-hosted and sets all urls", async () => {
       let env = await firstValueFrom(sut.environment$);
-      expect(env.getScimUrl()).toBe("https://pw.thedoodleproject.com/scim/v2");
+      expect(env.getScimUrl()).toBe("https://app.tdpvault.app/scim/v2");
 
       await sut.setEnvironment(Region.SelfHosted, {
         base: "base.example.com",
@@ -414,7 +414,7 @@ describe("EnvironmentService", () => {
       await switchUser(testUser);
 
       const env = await firstValueFrom(sut.getEnvironment$(alternateTestUser));
-      expect(env?.getHostname()).toBe("pw.thedoodleproject.com");
+      expect(env?.getHostname()).toBe("app.tdpvault.app");
     });
 
     it.each([Region.EU, Region.Gov])(
@@ -428,8 +428,8 @@ describe("EnvironmentService", () => {
         const env = await firstValueFrom(sut.getEnvironment$(alternateTestUser));
         expect(env.getRegion()).toBe(Region.US);
         expect(env.isCloud()).toBe(true);
-        expect(env.getHostname()).toBe("pw.thedoodleproject.com");
-        expect(env.getWebVaultUrl()).toBe("https://pw.thedoodleproject.com");
+        expect(env.getHostname()).toBe("app.tdpvault.app");
+        expect(env.getWebVaultUrl()).toBe("https://app.tdpvault.app");
       },
     );
 
@@ -473,12 +473,12 @@ describe("EnvironmentService", () => {
 
   describe("cloudWebVaultUrl$", () => {
     it("no extra initialization, returns US vault", async () => {
-      expect(await firstValueFrom(sut.cloudWebVaultUrl$)).toBe("https://pw.thedoodleproject.com");
+      expect(await firstValueFrom(sut.cloudWebVaultUrl$)).toBe("https://app.tdpvault.app");
     });
 
     it.each([
-      { region: Region.US, expectedVault: "https://pw.thedoodleproject.com" },
-      { region: Region.SelfHosted, expectedVault: "https://pw.thedoodleproject.com" },
+      { region: Region.US, expectedVault: "https://app.tdpvault.app" },
+      { region: Region.SelfHosted, expectedVault: "https://app.tdpvault.app" },
     ])(
       "no extra initialization, returns expected host for each region %s",
       async ({ region, expectedVault }) => {
