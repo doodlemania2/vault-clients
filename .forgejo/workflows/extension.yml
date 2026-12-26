@@ -22,15 +22,16 @@ jobs:
         env:
           B: ${{ matrix.browser }}
         run: |
-          # The brand check below is advisory (it never fails the job) because the extension has no theme tokens yet.
-          # It becomes a blocking gate (drop the `|| true`) when the extension is themed.
           set -eu
           npm ci
           mkdir -p out
           (cd apps/browser && npm run "dist:$B")
           node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
-          node scripts/check-brand.mjs --app apps/browser/build > "out/brand-report-$B.txt" 2>&1 || true
+          # Blocking: the fleet brand check, then upstream names and logos below.
+          brand=0
+          node scripts/check-brand.mjs --app apps/browser/build > "out/brand-report-$B.txt" 2>&1 || brand=$?
           cat "out/brand-report-$B.txt"
+          [ "$brand" -eq 0 ]
           # Blocking: upstream logo, blues or name anywhere in the built package, JavaScript and every language included.
           node scripts/tdp/scan-upstream.mjs apps/browser/build
           # dist:* already zipped the unbranded build; zip the branded build dir instead
