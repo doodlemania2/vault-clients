@@ -40,8 +40,9 @@ jobs:
 
   specs: &specs
     name: Our tests
-    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
-    timeout-minutes: 30
+    # The larger runner, like the extension builds: on the light one, installing alone took 17 minutes.
+    runs-on: ${{ vars.RUNNER_PACKAGE || 'tdp-media-dm2' }}
+    timeout-minutes: 75
     if: >-
       ${{ github.event.pull_request.user.login != 'dependabot[bot]'
           && !(github.event_name == 'pull_request'
@@ -58,7 +59,8 @@ jobs:
         with:
           node-version: "24"
       - name: Install
-        run: npm ci
+        # No package setup scripts: the tests need none of them, and they are most of the install time.
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run the tests for the code we changed
         env:
           TEST_TYPES_MAX_PROCESSES: "4"
