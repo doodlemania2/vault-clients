@@ -73,9 +73,11 @@ $themes: (
   ),
 );
 
-// TDPVault: the colours live in one :root block as named tokens (fleet brand rule), and themed() refers to them.
+// TDPVault: the colours live in one block as named tokens (fleet brand rule), and themed() refers to them.
+// :host is needed: the list loads this stylesheet inside a shadow root, where :root matches nothing.
 @mixin theme-tokens($themes: $themes) {
-  :root {
+  :root,
+  :host {
     @each $theme, $map in $themes {
       @each $key, $value in $map {
         --#{$theme}-#{$key}: #{$value};
