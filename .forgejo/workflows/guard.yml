@@ -38,41 +38,77 @@ jobs:
           && (github.event.pull_request.head.repo.full_name != github.repository
               || github.event.pull_request.flow != 0) }}
 
+  specs: &specs
+    name: Our tests
+    # The larger runner, like the extension builds: on the light one, installing alone took 17 minutes.
+    runs-on: ${{ vars.RUNNER_PACKAGE || 'tdp-media-dm2' }}
+    timeout-minutes: 75
+    if: >-
+      ${{ github.event.pull_request.user.login != 'dependabot[bot]'
+          && !(github.event_name == 'pull_request'
+               && (github.event.pull_request.head.repo.full_name != github.repository
+                   || github.event.pull_request.flow != 0)) }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Install
+        # No package setup scripts: the tests need none of them, and they are most of the install time.
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the tests for the code we changed
+        env:
+          TEST_TYPES_MAX_PROCESSES: "4"
+        run: scripts/tdp/run-specs.sh
+
+  specs-sandbox:
+    <<: *specs
+    name: Our tests (sandbox)
+    runs-on: tdp-sandbox
+    if: >-
+      ${{ github.event.pull_request.user.login != 'dependabot[bot]'
+          && github.event_name == 'pull_request'
+          && (github.event.pull_request.head.repo.full_name != github.repository
+              || github.event.pull_request.flow != 0) }}
+
   ci-ok: &ci-ok
     name: ci-ok
     runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
-    needs: guard
+    needs: [guard, specs]
     if: >-
       ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]'
           && !(github.event_name == 'pull_request'
                && (github.event.pull_request.head.repo.full_name != github.repository
                    || github.event.pull_request.flow != 0)) }}
     steps:
-      - name: Require the guard job to pass
+      - name: Require the guard and our tests to pass
         env:
           GUARD_RESULT: ${{ needs.guard.result }}
+          SPECS_RESULT: ${{ needs.specs.result }}
         run: |
-          if [ "$GUARD_RESULT" != "success" ]; then
-            echo "guard job result: $GUARD_RESULT"
-            exit 1
-          fi
+          echo "guard: $GUARD_RESULT, our tests: $SPECS_RESULT"
+          [ "$GUARD_RESULT" = "success" ] && [ "$SPECS_RESULT" = "success" ]
 
   ci-ok-sandbox:
     <<: *ci-ok
     name: ci-ok (sandbox)
     runs-on: tdp-sandbox
-    needs: guard-sandbox
+    needs: [guard-sandbox, specs-sandbox]
     if: >-
       ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]'
           && github.event_name == 'pull_request'
           && (github.event.pull_request.head.repo.full_name != github.repository
               || github.event.pull_request.flow != 0) }}
     steps:
-      - name: Require the guard job to pass
+      - name: Require the guard and our tests to pass
         env:
           GUARD_RESULT: ${{ needs.guard-sandbox.result }}
+          SPECS_RESULT: ${{ needs.specs-sandbox.result }}
         run: |
-          if [ "$GUARD_RESULT" != "success" ]; then
-            echo "guard job result: $GUARD_RESULT"
-            exit 1
-          fi
+          echo "guard: $GUARD_RESULT, our tests: $SPECS_RESULT"
+          [ "$GUARD_RESULT" = "success" ] && [ "$SPECS_RESULT" = "success" ]

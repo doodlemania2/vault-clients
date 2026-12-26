@@ -32,4 +32,4 @@ update checks live in apps/ (not touched).
 - Billing keys (`stripeKey`, `braintreeKey`, `paypal`) in apps/web/config/cloud.json and euprd.json, left. Remove with the billing UI.
 - `libs/key-management*`: `bitwarden.com` appears only in package.json homepage (key-management, key-management-ui) and one help link in
   `key-management-ui/src/key-rotation/key-rotation-dialog.component.ts:165` and `trust/emergency-access-trust.component.html:13`. Off limits, not touched.
-- Specs that assert the old regions (e.g. `default-environment.service.spec.ts`) were not updated and not run.
+- Specs for the code we changed are listed in `scripts/tdp/specs.txt`; `scripts/tdp/run-specs.sh` runs them on every pull request.

@@ -8,8 +8,10 @@ import path from "node:path";
 
 export const ATTRIBUTION_KEYS = new Set(["basedOnBitwarden", "gplAttribution"]);
 
-// The store summary. Upstream's translations of it say "free", and we make no price claims, so English is used everywhere.
-export const ENGLISH_ONLY_KEYS = new Set(["extDesc"]);
+// English is used everywhere for texts whose upstream translations say something untrue for us:
+//   - extDesc, the store summary: says "free", and we make no price claims.
+//   - permitCipherDetailsDescription, beside the website icon setting: says nothing is collected, but our server logs the names.
+export const ENGLISH_ONLY_KEYS = new Set(["extDesc", "permitCipherDetailsDescription"]);
 
 const NAME = /bitwarden/i;
 

@@ -43,6 +43,7 @@ $themes: (
     textContrast: $background-color-light,
     inputBorderColor: darken($border-color-dark, 2.75%),
     inputBackgroundColor: $background-color-light,
+    scrollTrackColor: darken($background-color-light, 1%),
     borderColor: $border-color,
     focusOutlineColor: $focus-outline-color,
     successColor: $success-color-light,
@@ -61,6 +62,7 @@ $themes: (
     textContrast: $background-color-dark,
     inputBorderColor: #4c525f,
     inputBackgroundColor: $background-color-dark,
+    scrollTrackColor: darken($background-color-dark, 1%),
     borderColor: #4c525f,
     focusOutlineColor: #6fb7ae,
     successColor: $success-color-dark,
@@ -71,12 +73,25 @@ $themes: (
   ),
 );
 
+// TDPVault: the colours live in one block as named tokens (fleet brand rule), and themed() refers to them.
+// :host is needed: the list loads this stylesheet inside a shadow root, where :root matches nothing.
+@mixin theme-tokens($themes: $themes) {
+  :root,
+  :host {
+    @each $theme, $map in $themes {
+      @each $key, $value in $map {
+        --#{$theme}-#{$key}: #{$value};
+      }
+    }
+  }
+}
+
 @mixin themify($themes: $themes) {
   @each $theme, $map in $themes {
     .theme_#{$theme} & {
       $theme-map: () !global;
       @each $key, $submap in $map {
-        $value: map-get(map-get($themes, $theme), "#{$key}");
+        $value: var(--#{$theme}-#{$key});
         $theme-map: map-merge(
           $theme-map,
           (

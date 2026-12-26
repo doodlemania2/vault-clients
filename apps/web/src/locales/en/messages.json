@@ -16629,7 +16629,7 @@
     "message": "About this setting"
   },
   "permitCipherDetailsDescription": {
-    "message": "TDPVault will use saved login URIs to identify which icon or change password URL should be used to improve your experience. No information is collected or saved when you use this service."
+    "message": "TDPVault uses saved login URIs to find the right icon or change password page. Our server sees the names of those websites and keeps them in its logs. See the privacy page."
   },
   "showQuickCopyActionsDetailsDescription": {
     "message": "Add 3 quick copy buttons next to items to copy your username, password, or verification code to the clipboard."

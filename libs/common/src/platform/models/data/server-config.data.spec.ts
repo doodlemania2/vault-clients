@@ -22,6 +22,7 @@ describe("ServerConfigData", () => {
           suppressOnboardingInterstitials: false,
           disableEmailVerification: false,
           disableOpenInviteLinkEmailVerification: false,
+          tdpSsoOnly: false,
         },
         environment: {
           cloudRegion: Region.EU,

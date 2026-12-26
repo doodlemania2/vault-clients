@@ -3,6 +3,8 @@
 @import "../../../../shared/styles/variables";
 @import "../../../../../../../../libs/angular/src/scss/icons";
 
+@include theme-tokens;
+
 * {
   box-sizing: border-box;
 }
@@ -147,7 +149,7 @@ body * {
   }
 
   @include themify($themes) {
-    scrollbar-color: themed("inputBorderColor") darken(themed("backgroundColor"), 1%);
+    scrollbar-color: themed("inputBorderColor") themed("scrollTrackColor");
     border-right-color: themed("borderColor");
   }
 }

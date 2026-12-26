@@ -80,6 +80,11 @@ test("iconsOnly drops the font, its rules and files, and links the stylesheet", 
   fs.writeFileSync(path.join(dir, "popup", "index.html"), "<html><head></head></html>");
   fs.writeFileSync(path.join(dir, "background.html"), "<html><head></head></html>");
   fs.writeFileSync(path.join(dir, "bwi-font.abc.woff2"), "x");
+  fs.mkdirSync(path.join(dir, "_locales", "en"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "_locales", "en", "messages.json"),
+    '{"a":{"message":"TDPVault"}}',
+  );
   fs.writeFileSync(
     path.join(dir, "popup", "styles.css"),
     '@font-face{font-family:bwi-font;src:url(bwi-font.abc.woff2) format("woff2")}.bwi{font-family:bwi-font!important}.bwi-lock:before{content:"\\f135"}.bwi-eye:before,.bwi-visibility:before{content:"\\f104"}a{color:red}',
