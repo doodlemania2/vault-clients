@@ -60,6 +60,8 @@ jobs:
       - name: Install
         run: npm ci
       - name: Run the tests for the code we changed
+        env:
+          TEST_TYPES_MAX_PROCESSES: "4"
         run: scripts/tdp/run-specs.sh
 
   specs-sandbox:

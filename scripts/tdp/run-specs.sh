@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Runs our own tests: the specs in specs.txt and the script tests. Fails when a listed file is gone or tests disappear,
+# Runs our own tests: the script tests, the type check, and the specs in specs.txt. Fails when a listed file is gone or tests disappear,
 # so an upstream sync cannot quietly drop them.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-min_tests=850 # raise it when tests are added; lowering it needs a reason in the commit
+min_tests=861 # raise it when tests are added; lowering it needs a reason in the commit
 
 specs=()
-while IFS= read -r f; do
+while IFS= read -r f || [ -n "$f" ]; do
   case "$f" in '' | '#'*) continue ;; esac
   [ -f "$f" ] || { echo "FAIL: $f is listed in scripts/tdp/specs.txt but does not exist"; exit 1; }
   specs+=("$f")
 done < scripts/tdp/specs.txt
 
-node --test scripts/tdp/*.test.mjs
+node --test scripts/tdp/*.test.mjs scripts/tdp/icons/*.test.mjs
+
+npm run -s test:types
 
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT

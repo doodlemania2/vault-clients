@@ -26,6 +26,7 @@ libs/auth/src/angular/login/tdp-sso-required.spec.ts
 libs/common/src/billing/models/response/organization-subscription.response.spec.ts
 libs/common/src/billing/services/account/billing-account-profile-state.service.spec.ts
 libs/common/src/dirt/services/phishing-detection/phishing-detection-settings.service.spec.ts
+libs/common/src/platform/models/data/server-config.data.spec.ts
 libs/common/src/platform/models/domain/server-settings.spec.ts
 libs/common/src/platform/services/default-environment.service.spec.ts
 libs/components/src/filter-menu/filter-menu.component.spec.ts
